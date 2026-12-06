@@ -509,6 +509,16 @@
       padding: 9px 12px;
       color: #6b4e0e;
       font-weight: 700;
+      margin-bottom: 10px !important;
+    }
+
+    .welcome-menu-tip {
+      background: #ecfdf5;
+      border-right: 3px solid #16a34a;
+      border-radius: 10px;
+      padding: 9px 12px;
+      color: #14532d;
+      font-weight: 700;
       margin-bottom: 0 !important;
     }
 
@@ -1149,7 +1159,8 @@
       justify-content: center;
     }
 
-    #audioTransport .tp-step:hover { background: #bbf7d0; }
+    #audioTransport .tp-step:hover:not(:disabled) { background: #bbf7d0; }
+    #audioTransport .tp-step:disabled { opacity: 0.38; cursor: not-allowed; }
 
     #audioTransport input[type=range] {
       flex: 1 1 60px;
@@ -1411,21 +1422,6 @@
     }
 
     .ayah-translation.muted { color: #6b6254; font-size: 0.8rem; }
-
-    .meaning-cue-card {
-      background: linear-gradient(135deg, #fffbeb, #fef3c7);
-      border: 2px solid #fcd34d;
-      border-radius: 16px;
-      padding: 8px 12px;
-      margin-bottom: 6px;
-    }
-
-    .meaning-cue-text {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--amber-dark);
-      line-height: 1.7;
-    }
 
     .rep-box {
       background: #ffffff;
@@ -2103,23 +2099,30 @@
       position: fixed;
       top: 16px;
       left: 50%;
-      transform: translateX(-50%) translateY(-90px);
+      transform: translateX(-50%) translateY(calc(-100% - 32px));
+      opacity: 0;
+      visibility: hidden;
       background: #14532d;
       color: #ffffff;
       border: 2px solid #86efac;
-      padding: 9px 18px;
-      border-radius: 999px;
+      padding: 10px 18px;
+      border-radius: 20px;
       font-weight: 700;
       font-size: 0.88rem;
+      line-height: 1.55;
       z-index: 100;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26);
-      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.22s ease, visibility 0.28s ease;
       pointer-events: none;
       max-width: calc(100% - 24px);
       text-align: center;
     }
 
-    .toast-msg.visible { transform: translateX(-50%) translateY(0); }
+    .toast-msg.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      visibility: visible;
+    }
 
     .app-credit {
       padding: 16px 12px 6px;
@@ -2140,7 +2143,7 @@
       .hub-card-title { font-size: 1.04rem; }
       .hub-surah-title { font-size: 1.32rem; }
       .focus-header { padding: max(8px, env(safe-area-inset-top)) 7px 8px; gap: 5px; }
-      .ayah-picker-trigger { padding: 5px 8px; font-size: 0.74rem; }
+      .ayah-picker-trigger { padding: 5px 8px; font-size: 0.74rem; max-width: 132px; overflow: hidden; text-overflow: ellipsis; }
       .focus-pill-btn { height: 34px; padding: 0 8px; font-size: 0.74rem; gap: 3px; }
       .focus-close-btn { width: 34px; height: 34px; font-size: 0.94rem; }
       .focus-stage-scroll { padding: 8px 10px 10px; }
@@ -2176,6 +2179,7 @@
         </ol>
         <p>با انجام فعالیت‌های هر سوره، <b>ستاره آن روشن می‌شود</b>.</p>
         <p class="welcome-star-tip">برای انتخاب هر سوره، روی ستاره آن سوره بزن.</p>
+        <p class="welcome-menu-tip">حتماً به <b>منو (☰)</b> هم سر بزن تا بخش <b>ذخیره آفلاین</b> و <b>راهنما</b> را ببینی.</p>
       </div>
       <div class="welcome-footer-actions">
         <label class="welcome-dont-show">
@@ -2563,38 +2567,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    const RAW_WORD_HINTS = {
-      'تَبَّتْ': 'بریده و نابود شد',
-      'يَدَا': 'دو دست',
-      'أَبِي': 'ابو (پدر)',
-      'لَهَبٍ': 'شعله آتش (لقب عموی کافر پیامبر)',
-      'وَتَبَّ': 'و نابود گشت',
-      'مَالُهُ': 'ثروت و دارایی او',
-      'كَسَبَ': 'به دست آورد',
-      'نَارًا': 'آتش سوزان',
-      'وَامْرَأَتُهُ': 'و همسر او',
-      'حَمَّالَةَ': 'حمل‌کننده (بر دوش کشنده)',
-      'الْحَطَبِ': 'هیزم و خار',
-      'جِيدِهَا': 'گردن او',
-      'حَبْلٌ': 'طناب',
-      'مَسَدٍ': 'لیفه خرما (طناب زبر)',
-      'قُلْ': 'بگو',
-      'أَحَدٌ': 'یکتا و یگانه',
-      'الصَّمَدُ': 'بی‌نیاز',
-      'الْفَلَقِ': 'سپیده‌دم روشن',
-      'النَّاسِ': 'مردم',
-      'الْوَسْوَاسِ': 'وسوسه‌گر',
-      'الْخَنَّاسِ': 'پنهان‌شونده با یاد خدا',
-      'الْكَوْثَرَ': 'خیر فراوان و چشمه بهشتی',
-      'وَالْعَصْرِ': 'قسم به زمان',
-      'الصَّبْرِ': 'بردباری و استقامت',
-      'نَصْرُ': 'یاری و پیروزی',
-      'الْفِيلِ': 'فیل (سپاه ابرهه)'
-    };
-    const NORM_WORD_HINTS = {};
-    Object.keys(RAW_WORD_HINTS).forEach(k => { NORM_WORD_HINTS[normalizeArabic(k)] = RAW_WORD_HINTS[k]; });
-    function getWordHint(w) { return RAW_WORD_HINTS[w] || NORM_WORD_HINTS[normalizeArabic(w)] || null; }
-
     const TEXT_STORE_KEY = 'quran_juz30_texts_v1';
     const savedTextsStore = (() => {
       try { return JSON.parse(localStorage.getItem(TEXT_STORE_KEY) || '{}'); } catch (e) { return {}; }
@@ -2634,12 +2606,12 @@
       recallReveal: false,
       recallDone: false,
       repCount: 0,
-      playbackRate: 1.0,
-      syncOffsetSec: 0.0,
+      playbackRate: (() => { try { const v = Number(localStorage.getItem('quran_playback_rate')); return [0.75, 1, 1.2].includes(v) ? v : 1.0; } catch (e) { return 1.0; } })(),
+      syncOffsetSec: (() => { try { const v = Number(localStorage.getItem('quran_sync_offset')); return isFinite(v) ? Math.max(-1.2, Math.min(1.2, v)) : 0.0; } catch (e) { return 0.0; } })(),
       basmalaInAudio: (() => { try { return localStorage.getItem('quran_basm_audio') !== '0'; } catch (e) { return true; } })(),
       bismActive: false,
       wordTimeOffset: 0,
-      muted: false,
+      muted: (() => { try { return localStorage.getItem('quran_sfx_muted') === '1'; } catch (e) { return false; } })(),
       isLoading: false,
       activeWordIndex: -1,
       wordTimeWindows: [],
@@ -3360,6 +3332,14 @@
       }
       const _lbl = a ? (a.paused ? '▶️ ادامه' : '⏸️ توقف') : (inSurah ? '▶️ پخش کل سوره' : '▶️ پخش');
       if (tp.textContent !== _lbl) tp.textContent = _lbl;
+      const tpPrev = document.getElementById('tpPrev');
+      const tpNext = document.getElementById('tpNext');
+      if (tpPrev && tpNext) {
+        const curPos = inSurah ? (chainIdx >= 0 ? chainIdx : 0) : state.ayahIndex;
+        const maxPos = Math.max(0, state.ayahs.length - 1);
+        tpPrev.disabled = !state.ayahs.length || curPos <= 0;
+        tpNext.disabled = !state.ayahs.length || curPos >= maxPos;
+      }
     }
 
     function updateLiveAudioProgressBar(pct) {
@@ -3468,6 +3448,8 @@
           triedMirror = true;
           audio.src = getParhizgarMirrorUrl(targetSurah, targetAyahIdx + 1);
           audio.load();
+          audio.defaultPlaybackRate = state.playbackRate;
+          audio.playbackRate = state.playbackRate;
           audio.play().catch(rejectGuard(reportError));
         } else {
           reportError();
@@ -3512,8 +3494,8 @@
           el.classList.toggle('playing', Number(el.getAttribute('data-ayah')) === chainCursor);
         });
         const activeEl = document.querySelector('.flow-ayah.playing');
-        if (activeEl && activeEl.parentElement) {
-          activeEl.parentElement.scrollTop = Math.max(0, activeEl.offsetTop - activeEl.parentElement.clientHeight / 2);
+        if (activeEl && mushafState.open && typeof activeEl.scrollIntoView === 'function') {
+          try { activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
         }
 
         const { audio, objectUrl } = await createAudioForAyah(targetSurah, chainCursor + 1);
@@ -3546,6 +3528,8 @@
             triedMirror = true;
             audio.src = getParhizgarMirrorUrl(targetSurah, chainCursor + 1);
             audio.load();
+            audio.defaultPlaybackRate = state.playbackRate;
+            audio.playbackRate = state.playbackRate;
             audio.play().catch(rejectGuard(stopChainErr));
             return;
           }
@@ -3562,6 +3546,7 @@
     async function playSingleAyahNumber(ayahIdx) {
       stopAudioAndHighlight();
       const myToken = audioPlayToken;
+      chainIdx = ayahIdx;
       const targetSurah = state.surahNumber;
       const { audio, objectUrl } = await createAudioForAyah(targetSurah, ayahIdx + 1);
       if (myToken !== audioPlayToken) {
@@ -3569,6 +3554,7 @@
         return;
       }
       activeObjectUrl = objectUrl;
+      audio.defaultPlaybackRate = state.playbackRate;
       audio.playbackRate = state.playbackRate;
       currentAudio = audio;
       attachAudioTransportEvents(audio);
@@ -3585,6 +3571,8 @@
           triedMirror = true;
           audio.src = getParhizgarMirrorUrl(targetSurah, ayahIdx + 1);
           audio.load();
+          audio.defaultPlaybackRate = state.playbackRate;
+          audio.playbackRate = state.playbackRate;
           audio.play().catch(rejectGuard(onFail));
         } else {
           onFail();
@@ -3755,8 +3743,12 @@
             return;
           }
           const memoMap = getSurahMemoMap(state.surahNumber);
-          const missingAyah = state.ayahs.findIndex((_, i) => i !== state.ayahIndex && !memoMap[i]);
+          const missingAyah = state.ayahs.findIndex((_, i) => !memoMap[i]);
           if (missingAyah !== -1) {
+            if (missingAyah === state.ayahIndex) {
+              showToast('برای رفتن به گام دوم، اول این آیه را با «۳ بار تکرار» یا «از حفظ» کامل کن.');
+              return;
+            }
             state.memoSubStep = 'listen';
             goToAyah(missingAyah);
             showToast(`برای رفتن به گام دوم، اول همه آیه‌ها را کامل کن (شروع از آیه ${toPersianNum(missingAyah + 1)}).`);
@@ -3817,13 +3809,14 @@
           saveProgress();
           playSfx('success');
           if (GAME_TYPES.every(t => g[t.id])) {
-            lightStar(state.surahNumber);
-            state.justLitSurah = state.surahNumber;
-            const sName = (JUZ30_SURAHS.find(x => x.number === state.surahNumber) || {}).name || '';
+            const litNum = state.surahNumber;
+            lightStar(litNum);
+            state.justLitSurah = litNum;
+            const sName = (JUZ30_SURAHS.find(x => x.number === litNum) || {}).name || '';
             showToast(`✨ آفرین! ستاره سوره ${sName} روشن شد!`);
             setView('home');
             setTimeout(() => {
-              if (state.justLitSurah === state.surahNumber) {
+              if (state.justLitSurah === litNum) {
                 state.justLitSurah = null;
                 if (state.view === 'home') renderAll();
               }
@@ -3918,6 +3911,8 @@
 
       const hideNav = (state.phase === 'games' && state.mode === 'gamepick') || state.isLoading || !state.ayahs.length;
       nav.style.display = hideNav ? 'none' : 'grid';
+      const transport = document.getElementById('audioTransport');
+      if (transport) transport.style.display = hideNav ? 'none' : 'flex';
       if (hideNav) return;
 
       if (state.phase === 'ayah') {
@@ -4103,10 +4098,6 @@
       else if (state.mode === 'puzzle') renderPuzzleMode(container);
       else if (state.mode === 'quiz') renderQuizMode(container);
       else if (state.mode === 'gamepick') renderGamePicker(container);
-
-      if (state.phase === 'games' && state.ayahIndex === 0 && surahHasBasmala(state.surahNumber) && ['blank', 'puzzle', 'quiz'].includes(state.mode)) {
-        container.insertAdjacentHTML('afterbegin', `<div class="basmalah-banner basmalah-top-games">${BISM_TEXT}</div>`);
-      }
       updateBismHighlight();
       refreshTransport();
     }
@@ -4353,6 +4344,12 @@
     function openMushafPane() {
       playSfx('pop');
       mushafState.open = true;
+      if (chainPlaying && chainIdx >= 0 && state.phase === 'surah') {
+        mushafState.playingIdx = chainIdx;
+        const target = mushafState.ayahPage[state.surahNumber + ':' + (chainIdx + 1)];
+        const base = mushafState.firstPage[state.surahNumber] || 582;
+        if (target) mushafState.offset = target - base;
+      }
       const pane = document.getElementById('mushafPane');
       if (pane) pane.classList.add('open');
       const btn = document.getElementById('openMushafBtn');
@@ -4618,6 +4615,19 @@
       else { box.textContent = '⏳ دریافت ترجمه…'; ensureTranslation(state.surahNumber); }
     }
 
+    function refreshOfflineTrStatus() {
+      const st = document.getElementById('downloadTrStatus');
+      if (!st) return;
+      const savedCount = JUZ30_SURAHS.filter(m => Array.isArray(trData[m.number]) && trData[m.number].length === m.ayahs).length;
+      if (savedCount === JUZ30_SURAHS.length) {
+        st.textContent = '✅ ترجمه هر ۳۷ سوره ذخیره شده است.';
+      } else if (savedCount > 0) {
+        st.textContent = `ذخیره‌شده: ${toPersianNum(savedCount)} از ${toPersianNum(JUZ30_SURAHS.length)} سوره (بقیه با اولین نمایش ذخیره می‌شوند).`;
+      } else {
+        st.textContent = 'ترجمه هر سوره با اولین نمایش ذخیره می‌شود.';
+      }
+    }
+
     async function downloadAllTranslations() {
       const btn = document.getElementById('downloadTrBtn');
       const st = document.getElementById('downloadTrStatus');
@@ -4685,24 +4695,10 @@
       const words = getWordsOfAyah(currentAyah);
       const showBasmalah = state.ayahIndex === 0 && surahHasBasmala(state.surahNumber);
 
-      const seenHints = new Set();
-      const matchedHints = [];
-      words.forEach(w => {
-        const hint = getWordHint(w);
-        const norm = normalizeArabic(w);
-        if (hint && !seenHints.has(norm)) {
-          seenHints.add(norm);
-          matchedHints.push(`«${escapeHtml(w)}»: ${escapeHtml(hint)}`);
-        }
-      });
-      const meaningSummary = matchedHints.length > 0 ? `💡 ${matchedHints.join('  |  ')}` : '';
-
       let subStepContentHtml = '';
 
       if (state.memoSubStep === 'listen') {
-        if (meaningSummary) {
-          subStepContentHtml = `<div class="meaning-cue-card"><div class="meaning-cue-text">${meaningSummary}</div></div>`;
-        }
+        subStepContentHtml = '';
       } else if (state.memoSubStep === 'repeat3') {
         subStepContentHtml = `
           <div class="rep-box">
@@ -5020,12 +5016,19 @@
       container.querySelectorAll('[data-game]').forEach(b => b.addEventListener('click', () => startGame(b.dataset.game)));
     }
 
+    function gameBasmalahHtml() {
+      return (state.phase === 'games' && state.ayahIndex === 0 && surahHasBasmala(state.surahNumber))
+        ? `<div class="basmalah-banner basmalah-top-games">${BISM_TEXT}</div>`
+        : '';
+    }
+
     function renderBlankMode(container) {
       const words = getWordsOfAyah(state.ayahs[state.ayahIndex] || '');
       const bState = state.blankState;
       if (!bState) return;
 
       container.innerHTML = `
+        ${gameBasmalahHtml()}
         <div class="quran-box">
           <div class="words-container flow" id="blankWordsBox"></div>
           ${bState.solved ? solvedTranslationHtml() : ''}
@@ -5079,6 +5082,7 @@
       if (!pState) return;
 
       container.innerHTML = `
+        ${gameBasmalahHtml()}
         <div class="interaction-area">
           <div class="puzzle-slots" id="puzzlePlacedBox"></div>
           ${pState.solved ? solvedTranslationHtml() : ''}
@@ -5191,6 +5195,7 @@
       const questionPrompt = qState.isLastAyah ? 'آیه اول این سوره کدام است؟' : 'آیه بعدی کدام است؟';
 
       container.innerHTML = `
+        ${gameBasmalahHtml()}
         <div class="quran-box">
           <div style="font-family: 'Amiri', 'Scheherazade New', 'Noto Naskh Arabic', 'Traditional Arabic', serif; font-size: 1.95rem; color: #14532d; line-height: 1.65;">
             ${escapeHtml(currentAyah)} <span class="ayah-num">${toPersianNum(state.ayahIndex + 1)}</span>
@@ -5304,7 +5309,10 @@
       const m = document.getElementById(id);
       if (!m || !m.classList.contains('open')) return;
       m.classList.remove('open');
-      if (lastFocusEl && lastFocusEl.focus) { try { lastFocusEl.focus(); } catch (e) {} }
+      const targetEl = (lastFocusEl && !lastFocusEl.closest('[aria-hidden="true"]'))
+        ? lastFocusEl
+        : (state.view === 'home' ? document.getElementById('openDrawerBtn') : null);
+      if (targetEl && targetEl.focus) { try { targetEl.focus(); } catch (e) {} }
       lastFocusEl = null;
     }
     function closeHelpModal() { closeModalById('helpModal'); }
@@ -5424,28 +5432,36 @@
         } catch (err) {}
       });
 
-      // Speed & Sync controls
+      // Speed & Sync controls (restore persisted values)
       document.querySelectorAll('.speed-chip[data-speed]').forEach(chip => {
+        chip.classList.toggle('active-speed', Number(chip.getAttribute('data-speed')) === state.playbackRate);
         chip.addEventListener('click', () => {
           playSfx('pop');
           const spd = Number(chip.getAttribute('data-speed'));
           state.playbackRate = spd;
+          try { localStorage.setItem('quran_playback_rate', String(spd)); } catch (e) {}
           document.querySelectorAll('.speed-chip[data-speed]').forEach(c => c.classList.remove('active-speed'));
           chip.classList.add('active-speed');
-          if (currentAudio) currentAudio.playbackRate = spd;
+          if (currentAudio) {
+            currentAudio.defaultPlaybackRate = spd;
+            currentAudio.playbackRate = spd;
+          }
           showToast(`سرعت: ${toPersianNum(spd).replace('.', '٫')}x`);
         });
       });
+      updateSyncOffsetUI();
 
       document.getElementById('syncEarlierBtn').addEventListener('click', () => {
         playSfx('pop');
         state.syncOffsetSec = Math.max(-1.2, Number((state.syncOffsetSec - 0.15).toFixed(2)));
+        try { localStorage.setItem('quran_sync_offset', String(state.syncOffsetSec)); } catch (e) {}
         updateSyncOffsetUI();
       });
 
       document.getElementById('syncLaterBtn').addEventListener('click', () => {
         playSfx('pop');
         state.syncOffsetSec = Math.min(1.2, Number((state.syncOffsetSec + 0.15).toFixed(2)));
+        try { localStorage.setItem('quran_sync_offset', String(state.syncOffsetSec)); } catch (e) {}
         updateSyncOffsetUI();
       });
 
@@ -5462,10 +5478,10 @@
       document.getElementById('downloadAllAudioBtn').addEventListener('click', () => downloadAudioBatch(JUZ30_SURAHS));
       document.getElementById('cancelAudioDownloadBtn').addEventListener('click', () => { audioDownloadCancelled = true; });
       refreshOfflineAudioStatus();
+      refreshOfflineTrStatus();
 
-      // Mute toggle (inside Drawer)
-      document.getElementById('muteToggleBtn').addEventListener('click', () => {
-        state.muted = !state.muted;
+      // Mute toggle (inside Drawer, restore persisted state)
+      const syncMuteUI = () => {
         document.getElementById('muteIcon').textContent = state.muted ? '🔇' : '🔊';
         document.getElementById('muteToggleBtn').setAttribute('aria-pressed', state.muted ? 'true' : 'false');
         const badge = document.getElementById('muteStatusBadge');
@@ -5473,6 +5489,12 @@
           badge.textContent = state.muted ? 'خاموش' : 'روشن';
           badge.classList.toggle('off', state.muted);
         }
+      };
+      syncMuteUI();
+      document.getElementById('muteToggleBtn').addEventListener('click', () => {
+        state.muted = !state.muted;
+        try { localStorage.setItem('quran_sfx_muted', state.muted ? '1' : '0'); } catch (e) {}
+        syncMuteUI();
         showToast(state.muted ? 'افکت‌های صوتی خاموش شد.' : 'افکت‌های صوتی روشن شد.');
       });
 
@@ -5480,6 +5502,8 @@
       document.getElementById('openSettingsBtn').addEventListener('click', () => {
         closeSideDrawer();
         playSfx('pop');
+        refreshOfflineAudioStatus();
+        refreshOfflineTrStatus();
         document.getElementById('settingsModal').classList.add('open');
         focusModal('settingsModal');
       });
