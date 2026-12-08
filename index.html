@@ -3136,8 +3136,10 @@
       const existing = await getCachedAudioBlob(surahNum, ayahNum);
       if (existing) return existing;
       for (const u of [getParhizgarAudioUrl(surahNum, ayahNum), getParhizgarMirrorUrl(surahNum, ayahNum)]) {
+        const ctl = new AbortController();
+        const tmo = setTimeout(() => ctl.abort(), 8000);
         try {
-          const res = await fetch(u);
+          const res = await fetch(u, { signal: ctl.signal });
           if (res.ok) {
             const blob = await res.blob();
             if (blob && blob.size > 500 && (!blob.type || /audio|mpeg|octet-stream/i.test(blob.type))) {
@@ -3145,7 +3147,9 @@
               return blob;
             }
           }
-        } catch (e) {}
+        } catch (e) {} finally {
+          clearTimeout(tmo);
+        }
       }
       return null;
     }
@@ -3218,12 +3222,9 @@
         const url = URL.createObjectURL(cachedBlob);
         return { audio: new Audio(url), objectUrl: url };
       }
-      const fetchedBlob = await fetchAndCacheAyahAudio(surahNum, ayahNum);
-      if (fetchedBlob) {
-        const url = URL.createObjectURL(fetchedBlob);
-        refreshOfflineAudioStatus();
-        return { audio: new Audio(url), objectUrl: url };
-      }
+      fetchAndCacheAyahAudio(surahNum, ayahNum).then(b => {
+        if (b) refreshOfflineAudioStatus();
+      }).catch(() => {});
       return { audio: new Audio(getParhizgarAudioUrl(surahNum, ayahNum)), objectUrl: null };
     }
 
