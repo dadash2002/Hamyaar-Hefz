@@ -3064,6 +3064,10 @@
       });
     }
 
+    function getLocalAudioUrl(surahNum, ayahNum) {
+      return `./audio/${String(surahNum).padStart(3, '0')}${String(ayahNum).padStart(3, '0')}.mp3`;
+    }
+
     function getParhizgarAudioUrl(surahNum, ayahNum) {
       return `https://everyayah.com/data/Parhizgar_48kbps/${String(surahNum).padStart(3, '0')}${String(ayahNum).padStart(3, '0')}.mp3`;
     }
@@ -3135,7 +3139,7 @@
     async function fetchAndCacheAyahAudio(surahNum, ayahNum) {
       const existing = await getCachedAudioBlob(surahNum, ayahNum);
       if (existing) return existing;
-      for (const u of [getParhizgarAudioUrl(surahNum, ayahNum), getParhizgarMirrorUrl(surahNum, ayahNum)]) {
+      for (const u of [getLocalAudioUrl(surahNum, ayahNum), getParhizgarAudioUrl(surahNum, ayahNum), getParhizgarMirrorUrl(surahNum, ayahNum)]) {
         const ctl = new AbortController();
         const tmo = setTimeout(() => ctl.abort(), 8000);
         try {
@@ -3216,7 +3220,14 @@
       await refreshOfflineAudioStatus();
     }
 
+    function preloadNextAyahAudio(surahNum, nextAyahNum) {
+      if (nextAyahNum > 0 && nextAyahNum <= state.ayahs.length) {
+        fetchAndCacheAyahAudio(surahNum, nextAyahNum).catch(() => {});
+      }
+    }
+
     async function createAudioForAyah(surahNum, ayahNum) {
+      preloadNextAyahAudio(surahNum, ayahNum + 1);
       const cachedBlob = await getCachedAudioBlob(surahNum, ayahNum);
       if (cachedBlob) {
         const url = URL.createObjectURL(cachedBlob);
@@ -3225,7 +3236,9 @@
       fetchAndCacheAyahAudio(surahNum, ayahNum).then(b => {
         if (b) refreshOfflineAudioStatus();
       }).catch(() => {});
-      return { audio: new Audio(getParhizgarAudioUrl(surahNum, ayahNum)), objectUrl: null };
+      const audio = new Audio(getLocalAudioUrl(surahNum, ayahNum));
+      audio.preload = 'auto';
+      return { audio, objectUrl: null };
     }
 
     function stopAudioAndHighlight() {
